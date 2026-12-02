@@ -286,8 +286,7 @@ git clone https://github.com/ankit-0131/DevOps-Infrastructure-Monitoring.git
 cd DevOps-Infrastructure-Monitoring
 ```
 
-Replace YOUR_USERNAME with the repository owner's
-GitHub username.
+
 
 ### Step 2: Configure Python Environment
 
@@ -369,8 +368,8 @@ nano group_vars/all.yml
 Configure the required credentials:
 
 ```yaml
-mysql_root_password: "YOUR_MYSQL_PASSWORD"
-nagios_admin_password: "YOUR_NAGIOS_PASSWORD"
+mysql_root_password: "root"
+nagios_admin_password: "321"
 ```
 
 Replace the placeholders with strong passwords.
@@ -433,8 +432,6 @@ http://127.0.0.1:8081/nagios/
 Username:
 
 nagiosadmin
-
-Use your configured Nagios administrator password.
 
 ### Dedicated DevOps Dashboard
 
