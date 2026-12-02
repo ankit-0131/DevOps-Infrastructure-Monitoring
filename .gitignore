@@ -1,0 +1,27 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+tfplan
+*.tfvars
+!*.tfvars.example
+crash.log
+
+# Ansible
+ansible/group_vars/all.yml
+*.retry
+.vault_pass
+
+# Generated Nagios configuration
+monitoring/nagios/etc/
+
+# Credentials
+.env
+.env.*
+*.pem
+*.key
+
+# Cache and logs
+__pycache__/
+*.log
+.venv/

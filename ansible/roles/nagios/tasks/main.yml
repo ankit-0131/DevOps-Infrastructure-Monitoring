@@ -1,0 +1,71 @@
+---
+- name: Deploy Nagios container
+  community.docker.docker_container:
+    name: nagios
+    image: manios/nagios:4.5.14
+    state: started
+    restart_policy: unless-stopped
+    pull: missing
+
+    published_ports:
+      - "127.0.0.1:8081:80"
+
+    env:
+      NAGIOSADMIN_USER: "nagiosadmin"
+      NAGIOSADMIN_PASS: "{{ nagios_admin_password }}"
+      NAGIOS_TIMEZONE: "Asia/Kolkata"
+
+    volumes:
+      - "{{ playbook_dir }}/../monitoring/nagios/etc:/opt/nagios/etc"
+
+    networks:
+      - name: devops-network
+
+  no_log: true
+
+- name: Wait for Nagios configuration
+  ansible.builtin.wait_for:
+    path: "{{ playbook_dir }}/../monitoring/nagios/etc/nagios.cfg"
+    timeout: 60
+
+- name: Ensure Nagios configuration permissions
+  become: true
+  ansible.builtin.file:
+    path: "{{ item }}"
+    owner: "{{ lookup('env', 'USER') }}"
+    mode: "u+rwX"
+  loop:
+    - "{{ playbook_dir }}/../monitoring/nagios/etc"
+    - "{{ playbook_dir }}/../monitoring/nagios/etc/objects"
+    - "{{ playbook_dir }}/../monitoring/nagios/etc/nagios.cfg"
+
+- name: Copy custom Nagios monitoring configuration
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../monitoring/service-checks/devops-services.cfg"
+    dest: "{{ playbook_dir }}/../monitoring/nagios/etc/objects/devops-services.cfg"
+    mode: "0644"
+  register: nagios_objects
+
+- name: Register custom monitoring configuration
+  ansible.builtin.lineinfile:
+    path: "{{ playbook_dir }}/../monitoring/nagios/etc/nagios.cfg"
+    line: "cfg_file=/opt/nagios/etc/objects/devops-services.cfg"
+    state: present
+    backup: true
+  register: nagios_config
+
+- name: Validate Nagios configuration
+  community.docker.docker_container_exec:
+    container: nagios
+    argv:
+      - /opt/nagios/bin/nagios
+      - -v
+      - /opt/nagios/etc/nagios.cfg
+  register: nagios_validation
+  changed_when: false
+  failed_when: nagios_validation.rc != 0
+
+- name: Restart Nagios after configuration changes
+  ansible.builtin.command:
+    cmd: docker restart nagios
+  when: nagios_objects.changed or nagios_config.changed

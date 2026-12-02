@@ -1,0 +1,4 @@
+---
+# Example only. Create all.yml using ansible-vault create.
+mysql_root_password: "REPLACE_WITH_UNIQUE_MYSQL_PASSWORD"
+nagios_admin_password: "REPLACE_WITH_UNIQUE_NAGIOS_PASSWORD"

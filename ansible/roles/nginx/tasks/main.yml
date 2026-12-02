@@ -1,0 +1,12 @@
+---
+- name: Deploy Nginx container
+  community.docker.docker_container:
+    name: nginx
+    image: nginx:stable-alpine
+    state: started
+    restart_policy: unless-stopped
+    pull: missing
+    published_ports:
+      - "127.0.0.1:8080:80"
+    networks:
+      - name: devops-network
